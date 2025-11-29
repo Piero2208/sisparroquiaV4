@@ -1,0 +1,430 @@
+-- Seed Inserts for core tables - CORREGIDO
+-- Tables: roles, users, departamento, provincia, distrito, parroquia, persona, actoliturgico, horario, reserva, pago
+-- Nota: password_hash usa bcrypt para la contraseña 'Admin123!'. Si tu hashing difiere, reemplaza el hash.
+
+BEGIN;
+
+-- =========================================================
+-- ROLES Y USUARIOS
+-- =========================================================
+
+-- Roles (con permisos consistentes)
+INSERT INTO public.roles (name, description, permissions, is_active)
+VALUES
+  (
+    'Administrador',
+    'Administrador del sistema',
+    '[
+      "menu_principal",
+      "seguridad",
+      "seguridad_usuarios",
+      "seguridad_roles",
+      "seguridad_permisos",
+      "seguridad_parroquias",
+      "seguridad_roles_ver",
+      "seguridad_roles_crear",
+      "seguridad_roles_editar",
+      "seguridad_roles_eliminar",
+      "seguridad_roles_cambiar_estado",
+      "seguridad_usuarios_ver",
+      "seguridad_usuarios_crear",
+      "seguridad_usuarios_editar",
+      "seguridad_usuarios_eliminar",
+      "seguridad_usuarios_cambiar_estado",
+      "seguridad_parroquias_ver",
+      "seguridad_parroquias_crear",
+      "seguridad_parroquias_editar",
+      "seguridad_parroquias_eliminar",
+      "personal",
+      "liturgico",
+      "liturgico_actos",
+      "liturgico_actos_ver",
+      "liturgico_actos_crear",
+      "liturgico_actos_editar",
+      "liturgico_actos_eliminar",
+      "liturgico_horarios",
+      "liturgico_reservas",
+      "liturgico_reservas_ver",
+      "liturgico_reservas_crear",
+      "liturgico_reservas_editar",
+      "liturgico_reservas_eliminar",
+      "liturgico_reportes",
+      "reportes_gerenciales",
+      "reportes_transaccionales",
+      "contabilidad",
+      "ventas",
+      "compras",
+      "almacen",
+      "configuracion",
+      "reportes"
+    ]'::jsonb,
+    TRUE
+  ),
+  (
+    'Usuario',
+    'Usuario estándar',
+    '["menu_principal"]'::jsonb,
+    TRUE
+  ),
+  (
+    'Tesorero',
+    'Responsable de la administración económica y control de pagos de la parroquia.',
+    '[
+      "menu_principal",
+      "contabilidad",
+      "pagos",
+      "pagos_ver",
+      "pagos_confirmar",
+      "pagos_reportes"
+    ]'::jsonb,
+    TRUE
+  ),
+  (
+    'Párroco',
+    'Director pastoral de la parroquia y responsable principal de las celebraciones.',
+    '[
+      "menu_principal",
+      "liturgico",
+      "liturgico_actos",
+      "liturgico_actos_ver",
+      "liturgico_actos_crear",
+      "liturgico_actos_editar",
+      "liturgico_horarios",
+      "liturgico_reservas",
+      "liturgico_reportes",
+      "personal"
+    ]'::jsonb,
+    TRUE
+  ),
+  (
+    'Vicario',
+    'Asistente del párroco en la celebración de actos y atención pastoral.',
+    '[
+      "menu_principal",
+      "liturgico",
+      "liturgico_actos",
+      "liturgico_actos_ver",
+      "liturgico_horarios",
+      "liturgico_reservas_ver"
+    ]'::jsonb,
+    TRUE
+  ),
+  (
+    'Diácono',
+    'Ministro asistente en misas, bautizos y servicios litúrgicos.',
+    '[
+      "menu_principal",
+      "liturgico",
+      "liturgico_actos_ver",
+      "liturgico_horarios",
+      "liturgico_reservas_ver"
+    ]'::jsonb,
+    TRUE
+  )
+ON CONFLICT (name) DO UPDATE SET permissions = EXCLUDED.permissions;
+
+-- Usuarios (password_hash = bcrypt('Admin123!'))
+INSERT INTO public.users (name, email, password_hash, role, is_active)
+VALUES
+  ('admin',    'admin@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Administrador', TRUE),
+  -- Párrocos, Vicarios y Tesoreros iniciales
+  ('parroco1', 'parroco1@parroquia.com','$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Párroco',      TRUE),
+  ('vicario1', 'vicario1@parroquia.com','$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Vicario',      TRUE),
+  ('tesorero1','tesorero1@parroquia.com','$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu','Tesorero',    TRUE),
+  ('parroco2', 'parroco2@parroquia.com','$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Párroco',      TRUE),
+  ('vicario2', 'vicario2@parroquia.com','$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Vicario',      TRUE),
+  ('tesorero2','tesorero2@parroquia.com','$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu','Tesorero',    TRUE),
+  -- 10 usuarios estándar
+  ('user1',   'user1@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE),
+  ('user2',   'user2@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE),
+  ('user3',   'user3@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE),
+  ('user4',   'user4@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE),
+  ('user5',   'user5@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE),
+  ('user6',   'user6@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE),
+  ('user7',   'user7@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE),
+  ('user8',   'user8@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE),
+  ('user9',   'user9@parroquia.com',   '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE),
+  ('user10',  'user10@parroquia.com',  '$2b$12$1nTQe1m3u1zZ2S3yXwqOaO2RNQ8c7vS5v1lqUj3m0EZv6m2mJwqBu', 'Usuario', TRUE)
+ON CONFLICT (email) DO NOTHING;
+
+
+-- =========================================================
+-- GEOGRAFÍA (Departamento, Provincia, Distrito)
+-- =========================================================
+-- Departamento LAMBAYEQUE
+INSERT INTO public.departamento (dep_nombre)
+VALUES ('LAMBAYEQUE')
+ON CONFLICT DO NOTHING;
+
+-- Provincias del departamento LAMBAYEQUE
+INSERT INTO public.provincia (prov_nombre, departamentoid)
+SELECT v.prov_nombre, d.departamentoid
+FROM (
+  VALUES
+    ('LAMBAYEQUE'), 
+    ('FERREÑAFE'),
+    ('CHICLAYO')
+) AS v(prov_nombre)
+JOIN public.departamento d ON d.dep_nombre = 'LAMBAYEQUE'
+ON CONFLICT DO NOTHING;
+
+-- Distritos del departamento/provincia: (1)/(1) LAMBAYEQUE
+INSERT INTO public.distrito (dis_nombre, codpostal, provinciaid)
+SELECT v.dis_nombre, v.codpostal, p.provinciaid
+FROM (
+  VALUES
+    ('LAMBAYEQUE',14013),
+    ('CHÓCHOPE',14220),
+    ('ÍLLIMO',14131),
+    ('JAYANCA',14151),
+    ('MOCHUMÍ',14111),
+    ('MÓRROPE',14161),
+    ('MOTUPE',14201),
+    ('OLMOS',14211),
+    ('PACORA',14141),
+    ('SALAS',14231),
+    ('SAN JOSÉ',14051),
+    ('TÚCUME',14121)
+) AS v(dis_nombre, codpostal)
+JOIN public.provincia p ON p.prov_nombre = 'LAMBAYEQUE'
+ON CONFLICT DO NOTHING;
+
+-- Distritos del departamento/provincia: (1)/(2) FERREÑAFE
+INSERT INTO public.distrito (dis_nombre, provinciaid)
+SELECT v.dis_nombre, p.provinciaid
+FROM (
+  VALUES
+    ('FERREÑAFE',14311),
+    ('CAÑARIS',14501),
+    ('INCAHUASI',14401),
+    ('MANUEL ANTONIO MESONES MURO',14330),
+    ('PÍTIPO',14341),
+    ('PUEBLO NUEVO',14310)
+) AS v(dis_nombre)
+JOIN public.provincia p ON p.prov_nombre = 'FERREÑAFE'
+ON CONFLICT DO NOTHING;
+
+-- Distritos del departamento/provincia: (1)/(3) CHICLAYO
+INSERT INTO public.distrito (dis_nombre, provinciaid)
+SELECT v.dis_nombre, p.provinciaid
+FROM (
+  VALUES
+    ('CHICLAYO',14001 ),
+    ('CAYALTÍ',14721),
+    ('CHONGOYAPE',14621),	
+    ('ETEN',14821),
+    ('JOSÉ LEONARDO ORTIZ',14002),
+    ('LA VICTORIA',14007),
+    ('LAGUNAS',14701),
+    ('MONSEFÚ',14831),
+	('MOCUPE',14701),
+    ('NUEVA ARICA',14730),
+    ('OYOTÚN',14741),
+    ('PÁTAPO',14611),
+    ('PICSI',14301),
+    ('PIMENTEL',14012),
+    ('POMALCA',14006),
+    ('PUCALÁ',14631),
+    ('PUERTO ETEN',14810),
+    ('REQUE',14801),
+    ('SANTA ROSA',14841),
+    ('TUMÁN',14601),
+    ('ZAÑA',14711)
+) AS v(dis_nombre)
+JOIN public.provincia p ON p.prov_nombre = 'CHICLAYO'
+ON CONFLICT DO NOTHING;
+
+-- =========================================================
+-- PARROQUIAS
+-- =========================================================
+
+INSERT INTO public.parroquia (
+  par_nombre,
+  par_direccion,
+  distritoid,
+  par_telefono1,
+  par_telefono2,
+  par_latitud,
+  par_longitud
+)
+  SELECT
+    v.par_nombre,
+    v.par_direccion,
+    d.distritoid,
+    v.tel1,
+    v.tel2,
+    v.lat,
+    v.lng
+FROM (
+  VALUES
+    ('Parroquia San Pedro', 'Calle 8 de Octubre 551', 'LAMBAYEQUE', '074-200001', NULL,-6.703369592601066, -79.90559430646195),
+    ('Parroquia Nuestra Señora de Guadalupe', 'Av. los Tréboles 200',  'CHICLAYO',   '074-200002', '074-200102',-6.759338914380556, -79.85695274646504),
+    ('Parroquia Señor de la Justicia',   'P.j Señor de la Justicia',    'FERREÑAFE', '074-200003', NULL,-6.632633138804596, -79.7860044692524)
+  ) AS v(par_nombre, par_direccion, distrito_nom, tel1, tel2, lat, lng)
+JOIN public.distrito d ON d.dis_nombre = v.distrito_nom
+ON CONFLICT DO NOTHING;
+
+-- =========================================================
+-- PERSONAS (asociadas a usuarios semilla)
+-- =========================================================
+
+-- Persona asociada al admin
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Jose Juan', 'Pérez López', 'Av. Admin 100', '999999999', DATE '1980-01-01', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia San Pedro'
+WHERE u.email = 'admin@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- Párroco 1 (Parroquia San Pedro)
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Miguel', 'Gomez Ruiz', 'Jr. Parroco 101', '987111222', DATE '1985-02-10', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia San Pedro'
+WHERE u.email = 'parroco1@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- Vicario 1 (Parroquia San Pedro)
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Luis', 'Ramirez Soto', 'Jr. Vicario 202', '987222333', DATE '1990-03-15', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia San Pedro'
+WHERE u.email = 'vicario1@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- Tesorero 1 (Parroquia San Pedro)
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Ana', 'Lopez Diaz', 'Av. Tesoreria 303', '987333444', DATE '1992-07-20', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia San Pedro'
+WHERE u.email = 'tesorero1@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- Párroco 2 (Parroquia Nuestra Señora de Guadalupe)
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Juan', 'Martinez Rojas', 'Av. Parroco 404', '987444555', DATE '1983-05-05', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Nuestra Señora de Guadalupe'
+WHERE u.email = 'parroco2@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- Vicario 2 (Parroquia Nuestra Señora de Guadalupe)
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Carlos', 'Vargas Peña', 'Jr. Vicario 505', '987555666', DATE '1989-09-09', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Nuestra Señora de Guadalupe'
+WHERE u.email = 'vicario2@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- Tesorero 2 (Parroquia Nuestra Señora de Guadalupe)
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Rosa', 'Castro Mejia', 'Av. Tesoreria 606', '987666777', DATE '1993-11-11', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Nuestra Señora de Guadalupe'
+WHERE u.email = 'tesorero2@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- Usuarios estándar en Parroquia San Pedro
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Luis Alberto', 'Rojas Díaz', 'Calle San Pedro 101', '900111222', DATE '1994-01-10', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia San Pedro'
+WHERE u.email = 'user1@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'María Elena', 'Sánchez Ruiz', 'Calle San Pedro 102', '900111223', DATE '1995-02-20', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia San Pedro'
+WHERE u.email = 'user2@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'José Carlos', 'Mendoza León', 'Calle San Pedro 103', '900111224', DATE '1992-03-15', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia San Pedro'
+WHERE u.email = 'user3@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- Usuarios estándar en Parroquia Nuestra Señora de Guadalupe
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Rosa María', 'Cruz Torres', 'Av. San Antonio 201', '900222333', DATE '1990-04-05', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Nuestra Señora de Guadalupe'
+WHERE u.email = 'user4@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Pedro Luis', 'Bravo Silva', 'Av. San Antonio 202', '900222334', DATE '1989-06-18', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Nuestra Señora de Guadalupe'
+WHERE u.email = 'user5@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Carla', 'Gutiérrez Mora', 'Av. San Antonio 203', '900222335', DATE '1993-08-22', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Nuestra Señora de Guadalupe'
+WHERE u.email = 'user6@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- Usuarios estándar en Parroquia Señor de la Justicia
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Javier', 'Paredes Núñez', 'Av. Sagrado Corazón 301', '900333444', DATE '1988-09-09', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Señor de la Justicia'
+WHERE u.email = 'user7@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Lucía', 'Campos Vera', 'Av. Sagrado Corazón 302', '900333445', DATE '1991-11-11', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Señor de la Justicia'
+WHERE u.email = 'user8@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Diego', 'Ríos Palacios', 'Av. Sagrado Corazón 303', '900333446', DATE '1996-12-01', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Señor de la Justicia'
+WHERE u.email = 'user9@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.persona (userid, per_nombres, per_apellidos, per_domicilio, per_telefono, fecha_nacimiento, parroquiaid, created_at, updated_at)
+SELECT u.id, 'Elena', 'Navarro Salas', 'Av. Sagrado Corazón 304', '900333447', DATE '1997-02-14', pr.parroquiaid, NOW(), NOW()
+FROM public.users u
+JOIN public.parroquia pr ON pr.par_nombre = 'Parroquia Señor de la Justicia'
+WHERE u.email = 'user10@parroquia.com'
+ON CONFLICT DO NOTHING;
+
+-- =========================================================
+-- ACTOS LITÚRGICOS, HORARIOS, RESERVAS Y PAGOS
+-- =========================================================
+
+
+
+-- ---------------------------------------------------------
+-- 1) ACTOS LITÚRGICOS 
+-- ---------------------------------------------------------
+
+
+
+--------------------------------------------------------------------------------------------
+-- 2) HORARIOS 
+--------------------------------------------------------------------------------------------
+
+
+
+-- ---------------------------------------------------------
+-- 3) PAGOS 
+-- ---------------------------------------------------------
+
+
+
+-- ---------------------------------------------------------
+-- 4) RESERVAS 
+-- ---------------------------------------------------------
+
+
+
+COMMIT;
